@@ -19,6 +19,7 @@ public class SectionMapper {
         dto.setTitleEn(section.getTitleEn());
         dto.setConditionnel(section.isConditionnel());
         dto.setOrdre(section.getOrdre());
+        dto.setParentAnswerId(section.getParentAnswerId());
         dto.setParentSectionId(section.getParentSectionId());
 
         if (section.getSurvey() != null) {
@@ -30,7 +31,10 @@ public class SectionMapper {
         List<QuestionResponseDTO> questions =
                 section.getSectionQuestions()
                         .stream()
-                        .filter(sq -> sq.getQuestion() != null && sq.getQuestion().getParentAnswer() == null)  // ← AJOUTER CE FILTRE
+                        .filter(sq -> sq.getQuestion()
+                                        != null
+                            //    && sq.getQuestion().getParentAnswer() == null
+                        )
                         .map(QuestionMapper::toDTO)
                         .toList();
 

@@ -167,5 +167,12 @@ public class Section {
         return parentSectionId;
     }
     public void setParentSectionId(Integer parentSectionId) { this.parentSectionId = parentSectionId; }
+
+    @JsonProperty("parentAnswerId")
+    public Integer getParentAnswerId() {
+        return parentAnswer != null ? parentAnswer.getId() : null;
+
+    }
+
 }
 

@@ -75,7 +75,10 @@ public class QuestionAnswersService {
     @Transactional
     public void deleteByQuestionId(Integer questionId) {
         System.out.println("🔍 DELETE BY QUESTION ID: " + questionId);
+//Désactiver les contraintes
+    entityManager.createNativeQuery("SET FOREIGN_KEY_CHECKS = 0").executeUpdate();
 
+   try {
         // Dissocier les références
         entityManager.createNativeQuery(
                 "UPDATE question SET parent_answer_id = NULL WHERE parent_answer_id IN " +
@@ -87,23 +90,36 @@ public class QuestionAnswersService {
                         "(SELECT id FROM question_answers WHERE id_question = ?)"
         ).setParameter(1, questionId).executeUpdate();
 
-        // Récupérer les IDs des NmAnswers (uniquement non-NULL)
+       entityManager.createNativeQuery(
+               "UPDATE section_question SET parent_answer_id = NULL WHERE parent_answer_id IN " +
+                       "(SELECT id FROM question_answers WHERE id_question = ?)"
+       ).setParameter(1, questionId).executeUpdate();
+
+       // Récupérer les IDs des NmAnswers (uniquement non-NULL)
         @SuppressWarnings("unchecked")
         List<Integer> nmAnswerIds = entityManager.createNativeQuery(
                 "SELECT id_nm_answers FROM question_answers WHERE id_question = ? AND id_nm_answers IS NOT NULL"
         ).setParameter(1, questionId).getResultList();
 
         // Supprimer les QuestionAnswers
-        entityManager.createNativeQuery("DELETE FROM question_answers WHERE id_question = ?")
+        int deleted=entityManager.createNativeQuery("DELETE FROM question_answers WHERE id_question = ?")
                 .setParameter(1, questionId)
                 .executeUpdate();
+       System.out.println("✅ " + deleted + " QuestionAnswers supprimées");
 
-        // Supprimer les NmAnswers
+
+       // Supprimer les NmAnswers
         for (Integer nmId : nmAnswerIds) {
             entityManager.createNativeQuery("DELETE FROM nm_answers WHERE id = ?")
                     .setParameter(1, nmId)
                     .executeUpdate();
+            System.out.println("✅ NmAnswers " + nmId + " supprimée");
+
         }
+   } finally {
+       // 6. Réactiver les contraintes
+       entityManager.createNativeQuery("SET FOREIGN_KEY_CHECKS = 1").executeUpdate();
+   }
 
         System.out.println("✅ Suppression terminée pour la question " + questionId);
     }
@@ -187,14 +203,16 @@ public class QuestionAnswersService {
         Question conditionalQuestion = questionRepository.findById(questionId).orElse(null);
 
         // 3. Supprimer la relation bidirectionnelle
-        if (conditionalQuestion != null) {
-            conditionalQuestion.setParentAnswer(null);
-            questionRepository.save(conditionalQuestion);
-        }
+            entityManager.createNativeQuery(
+                    "UPDATE question SET parent_answer_id = NULL WHERE id = ?"
+            ).setParameter(1, questionId).executeUpdate();
+            entityManager.createNativeQuery(
+                    "UPDATE section_question SET parent_answer_id = NULL WHERE id_question = ?"
+            ).setParameter(1, questionId).executeUpdate();
+
 
         // 4. Supprimer de la collection
         answer.getCondiQuestions().removeIf(q -> q.getId().equals(questionId));
-
         // 5. Sauvegarder
         return repository.save(answer);
     }
@@ -206,17 +224,14 @@ public class QuestionAnswersService {
                 .orElseThrow(() -> new RuntimeException("Réponse non trouvée avec ID: " + answerId));
 
         // 2. Récupérer la section
-        Section conditionalSection = sectionRepository.findById(sectionId).orElse(null);
 
         // 3. Supprimer la relation bidirectionnelle
-        if (conditionalSection != null) {
-            conditionalSection.setParentAnswer(null);
-            sectionRepository.save(conditionalSection);
-        }
+            entityManager.createNativeQuery(
+                    "UPDATE section SET parent_answer_id = NULL WHERE id = ?"
+            ).setParameter(1, sectionId).executeUpdate();
 
         // 4. Supprimer de la collection
         answer.getCondiSections().removeIf(s -> s.getId().equals(sectionId));
-
         // 5. Sauvegarder
         return repository.save(answer);
     }
@@ -224,7 +239,9 @@ public class QuestionAnswersService {
     @Transactional
     public void deleteFullAnswersByQuestionId(Integer questionId) {
         System.out.println("🗑️ deleteFullAnswersByQuestionId - questionId: " + questionId);
+        entityManager.createNativeQuery("SET FOREIGN_KEY_CHECKS = 0").executeUpdate();
 
+        try {
         // 🔥 1. D'abord, dissocier TOUTES les questions qui référencent ces réponses
         entityManager.createNativeQuery(
                 "UPDATE question SET parent_answer_id = NULL " +
@@ -237,6 +254,10 @@ public class QuestionAnswersService {
                         "WHERE parent_answer_id IN (SELECT id FROM question_answers WHERE id_question = ?)"
         ).setParameter(1, questionId).executeUpdate();
 
+            entityManager.createNativeQuery(
+                    "UPDATE section_question SET parent_answer_id = NULL WHERE parent_answer_id IN " +
+                            "(SELECT id FROM question_answers WHERE id_question = ?)"
+            ).setParameter(1, questionId).executeUpdate();
         // 3. Récupérer les IDs des NmAnswers
         @SuppressWarnings("unchecked")
         List<Integer> nmAnswerIds = entityManager.createNativeQuery(
@@ -263,6 +284,10 @@ public class QuestionAnswersService {
                 System.err.println("⚠️ Impossible de supprimer NmAnswers " + nmId + ": " + e.getMessage());
             }
         }
+        } finally {
+            // 6. Réactiver les contraintes (toujours exécuté)
+            entityManager.createNativeQuery("SET FOREIGN_KEY_CHECKS = 1").executeUpdate();
+        }
     }
 
     public List<QuestionAnswers> findByQuestionId(Integer questionId) {
@@ -274,7 +299,8 @@ public class QuestionAnswersService {
     public void replaceAnswers(Integer questionId, List<AnswerCreateDTO> newAnswers) {
         System.out.println("🔄 replaceAnswers - Question ID: " + questionId);
         System.out.println("📥 Réponses reçues: " + (newAnswers != null ? newAnswers.size() : 0));
-
+        entityManager.createNativeQuery("SET FOREIGN_KEY_CHECKS = 0").executeUpdate();
+        try {
         // 🔥 1. D'abord, dissocier les références parent_answer
         entityManager.createNativeQuery(
                 "UPDATE question SET parent_answer_id = NULL WHERE parent_answer_id IN " +
@@ -285,7 +311,10 @@ public class QuestionAnswersService {
                 "UPDATE section SET parent_answer_id = NULL WHERE parent_answer_id IN " +
                         "(SELECT id FROM question_answers WHERE id_question = ?)"
         ).setParameter(1, questionId).executeUpdate();
-
+            entityManager.createNativeQuery(
+                    "UPDATE section_question SET parent_answer_id = NULL WHERE parent_answer_id IN " +
+                            "(SELECT id FROM question_answers WHERE id_question = ?)"
+            ).setParameter(1, questionId).executeUpdate();
         // 🔥 2. Récupérer les IDs des anciens NmAnswers (uniquement ceux qui ne sont pas NULL)
         @SuppressWarnings("unchecked")
         List<Integer> oldNmAnswerIds = entityManager.createNativeQuery(
@@ -381,6 +410,9 @@ public class QuestionAnswersService {
 
             repository.save(qa);
             System.out.println("✅ QuestionAnswers créée pour la réponse: " + ans.getLibelle());
+        }
+        } finally {
+            entityManager.createNativeQuery("SET FOREIGN_KEY_CHECKS = 1").executeUpdate();
         }
 
         System.out.println("✅ replaceAnswers terminé");

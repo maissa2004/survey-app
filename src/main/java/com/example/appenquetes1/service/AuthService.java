@@ -47,6 +47,8 @@ public class AuthService {
             response.setRole(user.getRole().name());
             //response.setToken("temp-token-" + System.currentTimeMillis());
             response.setToken(token);
+            response.setEmail(user.getEmail() != null ? user.getEmail() : "");
+            response.setPhone(user.getPhone() != null ? user.getPhone() : "");
             return response;
         }
 

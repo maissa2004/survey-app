@@ -29,6 +29,8 @@ public class QuestionMapper {
             dto.setIdSectionQues(sq.getId());
         }
 
+        dto.setParentAnswerId(question.getParentAnswerId());
+
         // Infos question
         dto.setCode(question.getCode());
         dto.setTitleFr(question.getTitleFr());
@@ -62,6 +64,9 @@ public class QuestionMapper {
             );
         } else {
             dto.setAnswers(new ArrayList<>());
+        }
+        if (sq != null) {
+            dto.setConditionnel(sq.isConditionnel());
         }
 
         // HasConditions

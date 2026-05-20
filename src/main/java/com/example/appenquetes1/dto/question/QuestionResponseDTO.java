@@ -23,6 +23,7 @@ public class QuestionResponseDTO {
     private String codeTypeQues;
     private String libelleNmtype;
     private String libelleEnNmtype;
+    private Integer parentAnswerId;
 
     private boolean hasConditions;
 
@@ -68,6 +69,13 @@ public class QuestionResponseDTO {
     public boolean isHasConditions() { return hasConditions; }
     public void setHasConditions(boolean hasConditions) { this.hasConditions = hasConditions; }
 
+    public Integer getParentAnswerId() {
+        return parentAnswerId;
+    }
+
+    public void setParentAnswerId(Integer parentAnswerId) {
+        this.parentAnswerId = parentAnswerId;
+    }
     public List<AnswerResponseDTO> getAnswers() { return answers; }
     public void setAnswers(List<AnswerResponseDTO> answers) {
         this.answers = answers != null ? answers : new ArrayList<>();

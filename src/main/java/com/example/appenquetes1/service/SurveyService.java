@@ -9,6 +9,7 @@ import com.example.appenquetes1.entity.*;
 import com.example.appenquetes1.repository.*;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -162,12 +163,31 @@ public class SurveyService {
         Survey survey = repository.findFullSurvey(id)
                 .orElseThrow(() -> new RuntimeException("Survey introuvable"));
 
+        List<Section> allSections = entityManager.createQuery(
+                        "SELECT s FROM Section s WHERE s.survey.id = :surveyId", Section.class)
+                .setParameter("surveyId", id)
+                .getResultList();
+
+        survey.getSections().clear();
+        survey.getSections().addAll(allSections);
         // Forcer le chargement des réponses
         survey.getSections().forEach(section -> {
+            Hibernate.initialize(section.getParentAnswer());
+
             section.getSectionQuestions().forEach(sq -> {
                 Question q = sq.getQuestion();
                 if (q != null) {
+                    Hibernate.initialize(q.getParentAnswer());
+
                     q.getAnswers().size();
+                    Boolean isCond = null;
+                    try {
+                        isCond = sq.isConditionnel(); // adapter selon le nom réel
+                    } catch (NoSuchMethodError e) {
+                        // fallback si le nom diffère : essayer getConditionnel()
+                        try { isCond = sq.getSection().isConditionnel(); } catch (Exception ex) { /* ignore */ }
+                    }
+
                     System.out.println("Question: " + q.getCode() + ", Answers: " + q.getAnswers().size());
                 }
             });

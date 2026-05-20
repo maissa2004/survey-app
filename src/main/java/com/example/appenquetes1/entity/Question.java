@@ -21,6 +21,7 @@ public class Question {
     private String descriptionFr;    // ← NOUVEAU
     private String description;
 
+
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private Set<QuestionAnswers> answers = new HashSet<>();
 
@@ -105,5 +106,8 @@ public class Question {
         this.nmtypeQuest = nmtypeQuest;
     }
 
-
+    @JsonProperty("parentAnswerId")
+    public Integer getParentAnswerId() {
+        return parentAnswer != null ? parentAnswer.getId() : null;
+    }
 }

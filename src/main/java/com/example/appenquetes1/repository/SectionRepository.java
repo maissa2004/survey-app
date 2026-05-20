@@ -24,5 +24,8 @@ public interface SectionRepository extends JpaRepository<Section, Integer> {
 
     @Query("SELECT MAX(s.ordre) FROM Section s WHERE s.survey.id = :surveyId")
     Integer findMaxOrdreBySurvey(@Param("surveyId") Integer surveyId);
+
+    List<Section> findBySurveyId(Integer surveyId);
+
 }
 

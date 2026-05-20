@@ -14,7 +14,10 @@ public class SectionResponseDTO {
     private boolean isConditionnel;
     private int ordre;
     private Integer idSurvey;
+    private Integer parentAnswerId;
+
     private Integer parentSectionId;
+
     private LocalDate dtUpdate;
 
     private List<QuestionResponseDTO> questions;
@@ -91,6 +94,14 @@ public class SectionResponseDTO {
 
     public void setQuestions(List<QuestionResponseDTO> questions) {
         this.questions = questions;
+    }
+
+    public Integer getParentAnswerId() {
+        return parentAnswerId;
+    }
+
+    public void setParentAnswerId(Integer parentAnswerId) {
+        this.parentAnswerId = parentAnswerId;
     }
 
     public Integer getParentSectionId() { return parentSectionId; }
