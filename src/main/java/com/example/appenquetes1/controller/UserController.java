@@ -10,9 +10,13 @@ import com.example.appenquetes1.entity.User;
 import com.example.appenquetes1.repository.UserRepository;
 import com.example.appenquetes1.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -97,9 +101,24 @@ public class UserController {
     }
 
     @DeleteMapping("/users/{id}")
-    public ResponseEntity<Void> deleteUser(@PathVariable Integer id) {
-        userService.deleteUser(id);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<?> deleteUser(@PathVariable Integer id) {
+        try {
+            userService.deleteUser(id);
+            return ResponseEntity.ok().build();
+        } catch (DataIntegrityViolationException e) {
+            if (e.getMessage().contains("session_enqueteur")) {
+                return ResponseEntity
+                        .status(HttpStatus.CONFLICT)
+                        .body("utilisateur affecté à une session dans session_enqueteur");
+            } else if (e.getMessage().contains("survey_submission")) {
+                return ResponseEntity
+                        .status(HttpStatus.CONFLICT)
+                        .body("utilisateur a déjà des soumissions dans survey_submission");
+            }
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .body("contrainte d'intégrité référentielle ");
+        }
     }
 
     @PostMapping("/change-password/{userId}")

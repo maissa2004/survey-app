@@ -28,10 +28,9 @@ public class NotificationService {
         Notification notification = new Notification();
         notification.setTitle("Nouvelle réponse d'enquête");
         notification.setMessage(String.format(
-                "Vous avez reçu une nouvelle réponse de l'enquête \"%s\" par l'enquêteur %s le %s",
+                "Vous avez reçu une nouvelle réponse de l'enquête \"%s\" par l'enquêteur %s ",
                 surveyLibelle,
-                enqueteurNom,
-                submission.getSubmissionDate().toString()
+                enqueteurNom
         ));
         notification.setType("SUBMISSION");
         notification.setReferenceId(submission.getId());

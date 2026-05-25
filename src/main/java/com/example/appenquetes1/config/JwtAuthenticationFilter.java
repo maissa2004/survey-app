@@ -34,7 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         System.out.println("Authorization header: " + authHeader);
 
         String path = request.getRequestURI();
-        boolean isPublic = path.startsWith("/api/auth/") || path.startsWith("/api/survey/") || path.equals("/api/answers/submit");
+        boolean isPublic = path.startsWith("/api/auth") || path.startsWith("/api/survey") || path.equals("/api/answers/submit");
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);

@@ -39,6 +39,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/submissions/*/export/csv").permitAll()
                         .requestMatchers("/api/admin/submissions/*/export/excel").permitAll()
                         .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
+                        .requestMatchers("/api/enqueteur/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)

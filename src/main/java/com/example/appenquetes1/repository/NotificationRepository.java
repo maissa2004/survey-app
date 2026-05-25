@@ -1,6 +1,7 @@
 package com.example.appenquetes1.repository;
 
 import com.example.appenquetes1.entity.Notification;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -12,7 +13,7 @@ import java.util.List;
 
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
-
+//notif admin
     List<Notification> findByIsReadFalseOrderByCreatedAtDesc();
 
     List<Notification> findAllByOrderByCreatedAtDesc();
@@ -28,4 +29,17 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Transactional
     @Query("UPDATE Notification n SET n.isRead = :isRead")
     void updateAllReadStatus(@Param("isRead") boolean isRead);
+//notif enqueteur
+List<Notification> findByEnqueteurNom(String enqueteurNom, Sort sort);
+    List<Notification> findByEnqueteurNomAndType(String enqueteurNom, String type, Sort sort);
+    List<Notification> findByEnqueteurNomAndIsReadFalse(String enqueteurNom);
+
+    long countByEnqueteurNomAndIsReadFalse(String enqueteurNom);
+
+    @Modifying
+    @Transactional
+    void deleteByEnqueteurNom(String enqueteurNom);
+
+    void deleteByEnqueteurNomAndReferenceId(String enqueteurNom, Integer referenceId);
+
 }
