@@ -3,9 +3,11 @@ package com.example.appenquetes1.controller;
 import com.example.appenquetes1.entity.SectionQuestion;
 import com.example.appenquetes1.service.SectionQuestionService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/sectionQuestion")
@@ -45,5 +47,21 @@ public class SectionQuestionController {
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Integer id) {
         service.delete(id);
-    } 
+    }
+
+    @PatchMapping("/{id}/required")
+    public ResponseEntity<?> updateRequired(@PathVariable Integer id, @RequestBody Map<String, Boolean> updates) {
+        SectionQuestion sq = service.findById(id);
+        if (sq == null) {
+            return ResponseEntity.notFound().build();
+        }
+        if (updates.containsKey("required")) {
+            sq.setRequired(updates.get("required"));
+        }
+        if (updates.containsKey("conditionnel")) {
+            sq.setConditionnel(updates.get("conditionnel"));
+        }
+        service.save(sq);
+        return ResponseEntity.ok().build();
+    }
 }

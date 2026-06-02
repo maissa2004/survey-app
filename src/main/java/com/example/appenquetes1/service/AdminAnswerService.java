@@ -160,7 +160,7 @@ public class AdminAnswerService {
             ad.setId(a.getId());
             ad.setCodeQuestion(a.getCodeQuestion());
 
-            String questionText = questionRepo.findByCode(a.getCodeQuestion())
+            String questionText = questionRepo.findByCodeAndSurveyId(a.getCodeQuestion(), sub.getSurveyId())
                     .map(Question::getTitleFr)
                     .orElse(a.getCodeQuestion());
             ad.setQuestionText(questionText);

@@ -27,6 +27,7 @@ public class QuestionController {
         System.out.println("titleEn: " + question.getTitleEn());
         System.out.println("id_nm_type_quest: " + question.getIdNmTypeQuest());
         System.out.println("nmtypeQuest: " + question.getNmtypeQuest());
+
         return service.save(question);
     }
 

@@ -17,7 +17,7 @@ public class QuestionCreateDTO {
     private String libelleNmtype;
     private String libelleEnNmtype;
     private String codeTypeQues;
-
+    private Integer surveyId;
     private Boolean hasConditions;
 
     private List<QuestionAnswersCreateDTO> answers;}

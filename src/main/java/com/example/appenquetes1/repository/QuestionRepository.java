@@ -11,6 +11,8 @@ import java.util.Optional;
 public interface QuestionRepository extends JpaRepository<Question, Integer> {
     List<Question> findByTitleFr(String titleFr);
     Optional<Question> findByCode(String code);
+    Optional<Question> findByCodeAndSurveyId(String code, Integer surveyId);
+
 
     // Dans QuestionRepository.java
     @Query("SELECT q FROM Question q WHERE q.parentAnswer.question.id = :questionId")

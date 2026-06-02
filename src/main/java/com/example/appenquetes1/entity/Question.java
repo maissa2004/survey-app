@@ -21,6 +21,26 @@ public class Question {
     private String descriptionFr;    // ← NOUVEAU
     private String description;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "survey_id", nullable = false)
+    private Survey survey;
+
+    @Transient
+    @JsonProperty("surveyId")
+    private Integer surveyIdTemp;
+
+    public Integer getSurveyIdTemp() {
+        return surveyIdTemp;
+    }
+
+    public void setSurveyIdTemp(Integer surveyIdTemp) {
+        this.surveyIdTemp = surveyIdTemp;
+        if (surveyIdTemp != null) {
+            Survey s = new Survey();
+            s.setId(surveyIdTemp);
+            this.setSurvey(s);
+        }
+    }
 
     @OneToMany(mappedBy = "question", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private Set<QuestionAnswers> answers = new HashSet<>();
@@ -106,6 +126,8 @@ public class Question {
         this.nmtypeQuest = nmtypeQuest;
     }
 
+    public Survey getSurvey() { return survey; }
+    public void setSurvey(Survey survey) { this.survey = survey; }
     @JsonProperty("parentAnswerId")
     public Integer getParentAnswerId() {
         return parentAnswer != null ? parentAnswer.getId() : null;

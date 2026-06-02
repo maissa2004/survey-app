@@ -64,9 +64,14 @@ public class QuestionMapper {
             );
         } else {
             dto.setAnswers(new ArrayList<>());
+
         }
         if (sq != null) {
             dto.setConditionnel(sq.isConditionnel());
+            dto.setRequired(sq.isRequired());
+        } else {
+            dto.setConditionnel(false);
+            dto.setRequired(false);                // 👈 AJOUTER AUSSI
         }
 
         // HasConditions

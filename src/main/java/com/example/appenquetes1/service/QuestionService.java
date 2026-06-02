@@ -31,6 +31,9 @@ public class QuestionService {
         System.out.println("id_nm_type_quest: " + question.getIdNmTypeQuest());
         System.out.println("nmtypeQuest: " + question.getNmtypeQuest());
         System.out.println("answers: " + (question.getAnswers() != null ? question.getAnswers().size() : 0));
+        if (question.getSurvey() == null || question.getSurvey().getId() == null) {
+            throw new RuntimeException("Le surveyId est obligatoire pour créer une question");
+        }
         return repository.save(question);
 
     }

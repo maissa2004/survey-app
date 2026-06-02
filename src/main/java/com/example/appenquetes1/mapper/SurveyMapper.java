@@ -22,14 +22,14 @@ public class SurveyMapper {
         dto.setDtAdd(survey.getDtAdd());
         dto.setDtUpdate(survey.getDtUpdate());
         dto.setFormReference(survey.isFormReference());
-        dto.setSections(
-                survey.getSections()
-                        .stream()
-                        // On garde ce filtre pour les sections conditionnelles
-                        .filter(section -> section.getParentAnswer() == null)
-                        .map(SectionMapper::toDTO)
-                        .collect(Collectors.toList())
-        );
+//        dto.setSections(
+//                survey.getSections()
+//                        .stream()
+//                        // On garde ce filtre pour les sections conditionnelles
+//                        .filter(section -> section.getParentAnswer() == null)
+//                        .map(SectionMapper::toDTO)
+//                        .collect(Collectors.toList())
+//        );
 
         if (survey.getEtatSurvey() != null) {
             dto.setIdEtatSurvey(survey.getEtatSurvey().getid());

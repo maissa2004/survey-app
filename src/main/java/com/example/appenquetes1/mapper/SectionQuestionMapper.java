@@ -12,11 +12,11 @@ public class SectionQuestionMapper {
         QuestionResponseDTO dto = new QuestionResponseDTO();
 
         dto.setId(q.getId());
-        dto.setIdSectionQues(sq.getId()); // 🔥 IMPORTANT
+        dto.setIdSectionQues(sq.getId());
         dto.setTitleFr(q.getTitleFr());
         dto.setTitleEn(q.getTitleEn());
         dto.setCode(q.getCode());
-
+        dto.setRequired(sq.isRequired());
         dto.setAnswers(
                 q.getAnswers()
                         .stream()
