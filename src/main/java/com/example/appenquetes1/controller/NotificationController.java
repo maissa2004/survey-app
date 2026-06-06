@@ -19,22 +19,33 @@ public class NotificationController {
     @Autowired
     private NotificationService notificationService;
 
-    @GetMapping
-    public ResponseEntity<List<Notification>> getAllNotifications() {
-        return ResponseEntity.ok(notificationService.getAllNotifications());
-    }
+//    @GetMapping
+//    public ResponseEntity<List<Notification>> getAllNotifications() {
+//        return ResponseEntity.ok(notificationService.getAllNotifications());
+//    }
+
 
     @GetMapping("/unread")
     public ResponseEntity<List<Notification>> getUnreadNotifications() {
         return ResponseEntity.ok(notificationService.getUnreadNotifications());
     }
 
-    @GetMapping("/unread/count")
-    public ResponseEntity<Map<String, Long>> getUnreadCount() {
-        Map<String, Long> response = new HashMap<>();
-        response.put("count", notificationService.getUnreadCount());
-        return ResponseEntity.ok(response);
+    @GetMapping
+    public List<Notification> getNotifications(@RequestParam(required = false) String type) {
+        return notificationService.getNotificationsByType(type);
     }
+
+    @GetMapping("/unread/count")
+    public Map<String, Long> getUnreadCount(@RequestParam(required = false) String type) {
+        long count = notificationService.getUnreadCountByType(type);
+        return Map.of("count", count);
+    }
+//    @GetMapping("/unread/count")
+//    public ResponseEntity<Map<String, Long>> getUnreadCount() {
+//        Map<String, Long> response = new HashMap<>();
+//        response.put("count", notificationService.getUnreadCount());
+//        return ResponseEntity.ok(response);
+//    }
 
     @PutMapping("/{id}/read")
     public ResponseEntity<Void> markAsRead(@PathVariable Long id) {

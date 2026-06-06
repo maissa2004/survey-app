@@ -19,6 +19,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,6 +30,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Row;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -58,12 +60,44 @@ public class AdminAnswersController {
     @GetMapping("/{answerId}/file")
     public ResponseEntity<byte[]> getFile(@PathVariable Integer answerId) throws IOException {
         Answers answer = answersRepository.findById(answerId)
-                .orElseThrow(() -> new RuntimeException("Réponse non trouvée"));
-        byte[] fileData = Base64.getDecoder().decode(answer.getValue()); // si stocké en base64
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        String base64Content = answer.getValue();
+        if (base64Content == null || base64Content.isBlank()) {
+            return ResponseEntity.notFound().build();
+        }
+        byte[] fileBytes;
+        try {
+            String cleanBase64 = base64Content.contains(",")
+                    ? base64Content.substring(base64Content.indexOf(",") + 1)
+                    : base64Content;
+            fileBytes = Base64.getDecoder().decode(cleanBase64);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+
+        }
+
+
+        String fileName = answer.getFileName();
+        String fileExt = answer.getFileType(); // "pdf", "jpg", "png", etc.
+        String mimeType = mapToMimeType(fileExt);
+
         return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(answer.getFileType()))
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + answer.getFileName() + "\"")
-                .body(fileData);
+                .contentType(MediaType.parseMediaType(mimeType))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
+                .body(fileBytes);
+    }
+
+    private String mapToMimeType(String ext) {
+        if (ext == null) return "application/octet-stream";
+        switch (ext.toLowerCase()) {
+            case "pdf": return "application/pdf";
+            case "jpg": case "jpeg": return "image/jpeg";
+            case "png": return "image/png";
+            case "gif": return "image/gif";
+            case "txt": return "text/plain";
+            default: return "application/octet-stream";
+        }
     }
     @GetMapping("/submissions")
     public ResponseEntity<Page<SubmissionAdminDTO>> getSubmissions(

@@ -33,6 +33,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 List<Notification> findByEnqueteurNom(String enqueteurNom, Sort sort);
     List<Notification> findByEnqueteurNomAndType(String enqueteurNom, String type, Sort sort);
     List<Notification> findByEnqueteurNomAndIsReadFalse(String enqueteurNom);
+    long countByEnqueteurNomAndIsReadFalseAndType(String enqueteurNom, String type);
 
     long countByEnqueteurNomAndIsReadFalse(String enqueteurNom);
 
@@ -41,5 +42,8 @@ List<Notification> findByEnqueteurNom(String enqueteurNom, Sort sort);
     void deleteByEnqueteurNom(String enqueteurNom);
 
     void deleteByEnqueteurNomAndReferenceId(String enqueteurNom, Integer referenceId);
+
+    List<Notification> findByType(String type, Sort sort);
+    long countByIsReadFalseAndType(String type);
 
 }

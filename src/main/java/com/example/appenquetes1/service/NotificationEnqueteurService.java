@@ -24,7 +24,7 @@ public class NotificationEnqueteurService {
     }
 
     public long getUnreadCount(String username) {
-        return notificationRepository.countByEnqueteurNomAndIsReadFalse(username);
+        return notificationRepository.countByEnqueteurNomAndIsReadFalseAndType(username, "AFFECTATION");
     }
 
     @Transactional

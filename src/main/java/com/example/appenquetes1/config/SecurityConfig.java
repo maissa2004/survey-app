@@ -38,6 +38,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**", "/api/answers/submit","/api/survey/**").permitAll()
                         .requestMatchers("/api/admin/submissions/*/export/csv").permitAll()
                         .requestMatchers("/api/admin/submissions/*/export/excel").permitAll()
+                        //.requestMatchers("/api/admin/answers/*/file").authenticated()
                         .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
                         .requestMatchers("/api/enqueteur/**").authenticated()
                         .requestMatchers("/api/sectionQuestion/**").permitAll()

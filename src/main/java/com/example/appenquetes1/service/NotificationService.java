@@ -5,6 +5,7 @@ import com.example.appenquetes1.entity.SurveySubmission;
 import com.example.appenquetes1.repository.NotificationRepository;
 import com.example.appenquetes1.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,6 +57,15 @@ public class NotificationService {
         return notificationRepository.findAllByOrderByCreatedAtDesc();
     }
 
+    public List<Notification> getNotificationsByType(String type) {
+        if (type == null) return getAllNotifications();
+        return notificationRepository.findByType(type, Sort.by(Sort.Direction.DESC, "createdAt"));
+    }
+
+    public long getUnreadCountByType(String type) {
+        if (type == null) return getUnreadCount();
+        return notificationRepository.countByIsReadFalseAndType(type);
+    }
     @Transactional
     public void markAsRead(Long notificationId) {
         notificationRepository.updateReadStatus(notificationId, true);
